@@ -6,143 +6,189 @@
     <title>Hücre Zarında Madde Alışverişi - Naci KARHAN</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400&display=swap');
         
         body {
             font-family: 'Inter', sans-serif;
-            background: #0f172a;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
             color: #f8fafc;
             overflow-x: hidden;
+            min-height: 100vh;
         }
 
         .canvas-container {
             position: relative;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            border-radius: 1rem;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.1);
+            border-radius: 1.5rem;
             overflow: hidden;
-            background: #1e293b;
+            background: #111827;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .tab-btn {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #38bdf8;
+            transition: width 0.4s ease;
         }
 
         .tab-btn.active {
-            border-bottom: 3px solid #38bdf8;
             color: #38bdf8;
         }
 
+        .tab-btn.active::after {
+            width: 100%;
+        }
+
         .molecule-btn {
-            transition: all 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .molecule-btn:hover {
-            transform: translateY(-2px);
+        .molecule-btn:active {
+            transform: scale(0.95);
         }
 
-        /* Cam efekti */
         .glass {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         #timer {
-            font-variant-numeric: tabular-nums;
+            font-family: 'JetBrains+Mono', monospace;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body class="p-4 md:p-8">
 
-    <div class="max-w-5xl mx-auto">
+    <div class="max-w-6xl mx-auto">
         <!-- Header -->
-        <header class="flex justify-between items-center mb-6">
-            <div>
-                <h1 class="text-3xl font-bold text-sky-400">Hücre Zarında Madde Alışverişi</h1>
-                <p class="text-slate-400 italic">"Yaşamın seçici geçirgen süzgecinde bir yolculuk..."</p>
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">
+                    Hücre Zarında Madde Alışverişi
+                </h1>
+                <p class="text-slate-400 italic mt-1 font-light italic">"Yaşamın seçici geçirgen süzgecinde bir dijital yolculuk..."</p>
             </div>
-            <div class="text-right">
-                <div id="timer" class="text-2xl font-mono bg-slate-800 px-4 py-2 rounded-lg border border-slate-700">00:00</div>
+            <div class="flex items-center space-x-4">
+                <div id="timer" class="text-3xl font-bold bg-slate-900/80 px-6 py-2 rounded-2xl border border-sky-500/30 text-sky-400">00:00</div>
             </div>
         </header>
 
         <!-- Tabs -->
-        <nav class="flex space-x-8 mb-8 border-b border-slate-700">
-            <button onclick="switchTab('explore')" id="tab-explore" class="tab-btn active pb-2 font-semibold">KEŞFET</button>
-            <button onclick="switchTab('test')" id="tab-test" class="tab-btn pb-2 font-semibold">KENDİNİ DENE</button>
-            <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn pb-2 font-semibold">ÖZET</button>
+        <nav class="flex justify-center md:justify-start space-x-10 mb-8 border-b border-slate-800/50">
+            <button onclick="switchTab('explore')" id="tab-explore" class="tab-btn active pb-3 text-lg font-medium tracking-wide uppercase">KEŞFET</button>
+            <button onclick="switchTab('test')" id="tab-test" class="tab-btn pb-3 text-lg font-medium tracking-wide uppercase">KENDİNİ DENE</button>
+            <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn pb-3 text-lg font-medium tracking-wide uppercase">ÖZET</button>
         </nav>
 
         <!-- Main Content -->
-        <main>
+        <main class="min-h-[600px]">
             <!-- EXPLORE SECTION -->
-            <div id="section-explore" class="space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div id="section-explore" class="space-y-6 fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
                     <div class="lg:col-span-3 canvas-container">
-                        <canvas id="transportCanvas" class="w-full h-[500px] cursor-crosshair"></canvas>
-                        <div class="absolute top-4 left-4 glass p-3 rounded-md text-xs space-y-1">
-                            <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-blue-400 mr-2"></span> Su (Osmoz)</div>
-                            <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-orange-400 mr-2"></span> Glikoz (F. Difüzyon)</div>
-                            <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-green-400 mr-2"></span> O2 / CO2 (Basit Difüzyon)</div>
+                        <canvas id="transportCanvas" class="w-full h-[550px] cursor-crosshair"></canvas>
+                        <div class="absolute top-6 left-6 glass p-4 rounded-xl text-sm space-y-2">
+                            <div class="flex items-center"><span class="w-4 h-4 rounded-full bg-blue-400 mr-3 shadow-[0_0_8px_rgba(56,189,248,0.6)]"></span> Su (Osmoz)</div>
+                            <div class="flex items-center"><span class="w-4 h-4 rounded-full bg-orange-400 mr-3 shadow-[0_0_8px_rgba(251,146,60,0.6)]"></span> Glikoz (K. Difüzyon)</div>
+                            <div class="flex items-center"><span class="w-4 h-4 rounded-full bg-green-400 mr-3 shadow-[0_0_8px_rgba(74,222,128,0.6)]"></span> O₂ / CO₂ (Basit Difüzyon)</div>
                         </div>
                     </div>
                     
-                    <div class="space-y-4">
-                        <div class="glass p-4 rounded-xl">
-                            <h3 class="font-bold mb-3 text-sky-300">Kontrol Paneli</h3>
-                            <div class="space-y-3">
-                                <label class="block text-sm">Derişim Gradyanı (Gradient):</label>
-                                <input type="range" id="gradientSlider" min="1" max="100" value="50" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                    <div class="space-y-6">
+                        <div class="glass p-6 rounded-2xl border border-sky-500/20">
+                            <h3 class="font-bold mb-4 text-sky-300 flex items-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                                Kontrol Merkezi
+                            </h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-xs uppercase tracking-tighter text-slate-400 mb-2">Yoğunluk Farkı (Gradient)</label>
+                                    <input type="range" id="gradientSlider" min="1" max="100" value="50" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                                </div>
                                 
-                                <div class="pt-4 space-y-2">
-                                    <button onclick="addMolecule('simple')" class="molecule-btn w-full bg-green-600 hover:bg-green-700 py-2 rounded font-medium">Basit Difüzyon</button>
-                                    <button onclick="addMolecule('facilitated')" class="molecule-btn w-full bg-orange-600 hover:bg-orange-700 py-2 rounded font-medium">Kolaylaştırılmış Difüzyon</button>
-                                    <button onclick="addMolecule('active')" class="molecule-btn w-full bg-red-600 hover:bg-red-700 py-2 rounded font-medium">Aktif Taşıma (ATP)</button>
+                                <div class="pt-4 space-y-3">
+                                    <button onclick="addMolecule('simple')" class="molecule-btn w-full bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/50 py-3 rounded-xl font-semibold text-emerald-400 hover:text-white">Basit Difüzyon</button>
+                                    <button onclick="addMolecule('facilitated')" class="molecule-btn w-full bg-orange-600/20 hover:bg-orange-600 border border-orange-500/50 py-3 rounded-xl font-semibold text-orange-400 hover:text-white">Kolaylaştırılmış D.</button>
+                                    <button onclick="addMolecule('active')" class="molecule-btn w-full bg-rose-600/20 hover:bg-rose-600 border border-rose-500/50 py-3 rounded-xl font-semibold text-rose-400 hover:text-white">Aktif Taşıma (ATP)</button>
                                 </div>
                             </div>
                         </div>
-                        <div class="text-sm text-slate-400 leading-relaxed italic">
-                            "Maddeler, yoğunluk farkının sessiz çığlığına uyarak akarlar hücrenin içine..."
+                        <div class="p-4 bg-sky-500/5 rounded-xl border-l-2 border-sky-500 text-sm text-slate-400 leading-relaxed italic">
+                            "Zarın seçici geçirgenliği, hücrenin iç dünyasını dış dünyadan ayıran en zarif sınırdır."
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- TEST SECTION -->
-            <div id="section-test" class="hidden">
-                <div class="max-w-2xl mx-auto glass p-8 rounded-2xl">
+            <div id="section-test" class="hidden fade-in">
+                <div class="max-w-2xl mx-auto glass p-10 rounded-3xl border border-slate-700">
                     <div id="quiz-container">
-                        <div id="question-text" class="text-xl mb-6 font-semibold">Soru yükleniyor...</div>
-                        <div id="options-container" class="grid grid-cols-1 gap-4">
-                            <!-- Options will be injected here -->
-                        </div>
-                        <div id="quiz-feedback" class="mt-6 text-center font-bold h-6"></div>
+                        <div id="question-text" class="text-2xl mb-8 font-bold text-sky-100">Soru yükleniyor...</div>
+                        <div id="options-container" class="grid grid-cols-1 gap-4"></div>
+                        <div id="quiz-feedback" class="mt-8 text-center font-bold text-lg h-8 transition-all duration-300"></div>
                     </div>
-                    <div id="result-container" class="hidden text-center">
-                        <h2 class="text-3xl font-bold mb-4">Harikasın Naci Hocam'ın Öğrencisi!</h2>
-                        <p id="score-text" class="text-xl mb-6"></p>
-                        <button onclick="resetQuiz()" class="bg-sky-600 px-6 py-2 rounded-full font-bold">Tekrar Dene</button>
+                    <div id="result-container" class="hidden text-center py-10">
+                        <div class="inline-flex p-4 rounded-full bg-sky-500/20 mb-6">
+                            <svg class="w-12 h-12 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h2 class="text-3xl font-bold mb-4 text-white">Harikasın Naci Hocam'ın Öğrencisi!</h2>
+                        <p id="score-text" class="text-xl text-slate-400 mb-8"></p>
+                        <button onclick="resetQuiz()" class="bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 px-10 py-3 rounded-full font-bold shadow-lg shadow-sky-900/20 transition-all">Tekrar Dene</button>
                     </div>
                 </div>
             </div>
 
             <!-- SUMMARY SECTION -->
-            <div id="section-summary" class="hidden">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="glass p-6 rounded-xl border-l-4 border-blue-500">
-                        <h3 class="text-xl font-bold mb-4 text-blue-400">Pasif Taşıma</h3>
-                        <ul class="space-y-3 list-disc list-inside text-slate-300">
-                            <li>Enerji (ATP) harcanmaz.</li>
-                            <li>Çok yoğundan az yoğuna doğru geçiş.</li>
-                            <li>Basit Difüzyon: Fosfolipit tabakasından geçiş.</li>
-                            <li>Kolaylaştırılmış Difüzyon: Kanal/Taşıyıcı proteinler ile.</li>
-                            <li>Osmoz: Suyun difüzyonu.</li>
+            <div id="section-summary" class="hidden fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass p-8 rounded-2xl border-t-4 border-blue-500">
+                        <div class="flex items-center mb-6">
+                            <span class="p-3 bg-blue-500/20 rounded-lg mr-4 text-blue-400">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </span>
+                            <h3 class="text-2xl font-bold text-blue-400">Pasif Taşıma</h3>
+                        </div>
+                        <ul class="space-y-4 text-slate-300">
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">•</span> <strong>Enerji (ATP) Harcanmaz:</strong> Isı enerjisi yeterlidir.</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">•</span> <strong>Gradyan Uyumu:</strong> Çok yoğundan az yoğuna akış.</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">•</span> <strong>Seçenekler:</strong> Basit Difüzyon, K. Difüzyon ve Osmoz.</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">•</span> <strong>Zar Yapısı:</strong> Hem canlı hem cansız ortamlarda olabilir.</li>
                         </ul>
                     </div>
-                    <div class="glass p-6 rounded-xl border-l-4 border-red-500">
-                        <h3 class="text-xl font-bold mb-4 text-red-400">Aktif Taşıma</h3>
-                        <ul class="space-y-3 list-disc list-inside text-slate-300">
-                            <li>Enerji (ATP) harcanır.</li>
-                            <li>Az yoğundan çok yoğuna doğru geçiş (Zıt yönde).</li>
-                            <li>Sadece canlı hücrelerde gerçekleşir.</li>
-                            <li>Taşıyıcı proteinler ve enzimler görev alır.</li>
-                            <li>Hücre iç ve dış dengesi korunur.</li>
+                    <div class="glass p-8 rounded-2xl border-t-4 border-rose-500">
+                        <div class="flex items-center mb-6">
+                            <span class="p-3 bg-rose-500/20 rounded-lg mr-4 text-rose-400">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </span>
+                            <h3 class="text-2xl font-bold text-rose-400">Aktif Taşıma</h3>
+                        </div>
+                        <ul class="space-y-4 text-slate-300">
+                            <li class="flex items-start"><span class="text-rose-500 mr-2">•</span> <strong>ATP Harcanır:</strong> Hücrenin hayat bedelidir.</li>
+                            <li class="flex items-start"><span class="text-rose-500 mr-2">•</span> <strong>Zıt Yönlü Akış:</strong> Az yoğundan çok yoğuna (Yokuş yukarı).</li>
+                            <li class="flex items-start"><span class="text-rose-500 mr-2">•</span> <strong>Zorunluluk:</strong> Sadece canlı hücrelerde gerçekleşebilir.</li>
+                            <li class="flex items-start"><span class="text-rose-500 mr-2">•</span> <strong>Aktörler:</strong> Taşıyıcı proteinler ve enzimler el ele verir.</li>
                         </ul>
                     </div>
                 </div>
@@ -150,9 +196,14 @@
         </main>
 
         <!-- Footer Signature -->
-        <footer class="mt-12 text-center border-t border-slate-800 pt-6">
-            <p class="text-slate-500 text-sm tracking-widest uppercase">Eğitim Materyali Tasarımı</p>
-            <h2 class="text-2xl font-light text-slate-300 mt-1">Naci <span class="font-bold text-white">KARHAN</span></h2>
+        <footer class="mt-16 text-center border-t border-slate-800/60 pt-10 pb-10">
+            <p class="text-slate-500 text-xs tracking-[0.3em] uppercase mb-2">Eğitim Materyali Tasarımı</p>
+            <div class="relative inline-block">
+                <h2 class="text-3xl font-light text-slate-200">
+                    Naci <span class="font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">KARHAN</span>
+                </h2>
+                <div class="absolute -bottom-2 left-0 w-full h-1 bg-gradient-to-r from-sky-500/0 via-sky-500/50 to-sky-500/0"></div>
+            </div>
         </footer>
     </div>
 
@@ -160,20 +211,24 @@
         // --- CORE VARIABLES ---
         const canvas = document.getElementById('transportCanvas');
         const ctx = canvas.getContext('2d');
-        let molecules = [];
         let particles = [];
         let timerSeconds = 0;
         let timerInterval;
 
         // --- AUDIO ENGINE ---
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
         function playSound(freq, type, duration) {
+            initAudio();
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start();
@@ -181,14 +236,15 @@
         }
 
         const sounds = {
-            correct: () => { playSound(880, 'sine', 0.2); setTimeout(() => playSound(1100, 'sine', 0.2), 100); },
-            wrong: () => { playSound(220, 'square', 0.3); }
+            correct: () => { playSound(880, 'sine', 0.2); setTimeout(() => playSound(1100, 'sine', 0.2), 80); },
+            wrong: () => { playSound(180, 'triangle', 0.4); }
         };
 
         // --- CANVAS LOGIC ---
         function resizeCanvas() {
-            canvas.width = canvas.offsetWidth;
-            canvas.height = canvas.offsetHeight;
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
@@ -201,103 +257,112 @@
 
             reset() {
                 this.x = Math.random() * canvas.width;
-                this.y = Math.random() < 0.5 ? Math.random() * (canvas.height/2 - 40) : (canvas.height/2 + 40) + Math.random() * (canvas.height/2 - 40);
-                this.size = this.type === 'facilitated' ? 6 : (this.type === 'active' ? 7 : 4);
+                const membraneY = canvas.height / 2;
+                this.y = Math.random() < 0.6 ? Math.random() * (membraneY - 60) : (membraneY + 60) + Math.random() * (membraneY - 60);
+                this.size = this.type === 'facilitated' ? 7 : (this.type === 'active' ? 8 : 5);
                 this.color = this.type === 'simple' ? '#4ade80' : (this.type === 'facilitated' ? '#fb923c' : '#38bdf8');
                 this.vx = (Math.random() - 0.5) * 2;
                 this.vy = (Math.random() - 0.5) * 2;
-                this.hasATP = this.type === 'active';
             }
 
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
 
-                // Wall bounce
                 if(this.x < 0 || this.x > canvas.width) this.vx *= -1;
                 if(this.y < 0 || this.y > canvas.height) this.vy *= -1;
 
-                // Membrane Interaction
                 const membraneY = canvas.height / 2;
-                if(Math.abs(this.y - membraneY) < 20) {
+                if(Math.abs(this.y - membraneY) < 25) {
                     if(this.type === 'simple') {
-                        // Pass freely but with resistance
-                        this.vy *= 0.98;
+                        this.vy *= 0.99;
                     } else if(this.type === 'facilitated') {
-                        // Only pass through "channels" (imaginary channels at 200px intervals)
-                        const nearestChannel = Math.round(this.x / 100) * 100;
-                        if(Math.abs(this.x - nearestChannel) < 15) {
-                            this.vx = (nearestChannel - this.x) * 0.1;
+                        const nearestChannel = Math.round(this.x / 120) * 120;
+                        if(Math.abs(this.x - nearestChannel) < 18) {
+                            this.vx = (nearestChannel - this.x) * 0.15;
                         } else {
-                            this.vy *= -1; // Bounce off lipid bilayer
+                            this.vy *= -1.1;
+                            this.y += this.vy * 2;
                         }
                     } else if(this.type === 'active') {
-                         // Active transport logic: Needs "ATP" (visualized by color change or speed)
-                         this.vy = this.y > membraneY ? -3 : 3;
+                        this.vy = this.y > membraneY ? -4 : 4;
                     }
                 }
             }
 
             draw() {
+                ctx.save();
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
                 ctx.fill();
+                
                 if(this.type === 'active') {
-                    ctx.strokeStyle = '#ef4444';
+                    ctx.strokeStyle = '#f43f5e';
                     ctx.lineWidth = 2;
                     ctx.stroke();
                 }
-                ctx.closePath();
+                ctx.restore();
             }
         }
 
         function drawMembrane() {
             const midY = canvas.height / 2;
             
-            // Draw Phospholipids
-            for(let x = 0; x < canvas.width; x += 15) {
-                // Top layer
-                ctx.fillStyle = '#94a3b8';
-                ctx.beginPath();
-                ctx.arc(x, midY - 10, 5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.strokeStyle = '#64748b';
-                ctx.moveTo(x, midY - 10);
-                ctx.lineTo(x - 3, midY + 5);
-                ctx.stroke();
+            // Background glow for membrane
+            const gradient = ctx.createLinearGradient(0, midY - 40, 0, midY + 40);
+            gradient.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            gradient.addColorStop(0.5, 'rgba(56, 189, 248, 0.05)');
+            gradient.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, midY - 40, canvas.width, 80);
 
-                // Bottom layer
+            // Draw Phospholipids
+            for(let x = 0; x < canvas.width; x += 18) {
+                ctx.fillStyle = '#64748b';
                 ctx.beginPath();
-                ctx.arc(x, midY + 10, 5, 0, Math.PI * 2);
+                ctx.arc(x, midY - 12, 5, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.moveTo(x, midY + 10);
-                ctx.lineTo(x + 3, midY - 5);
+                ctx.arc(x, midY + 12, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x, midY - 12);
+                ctx.lineTo(x, midY + 12);
                 ctx.stroke();
             }
 
-            // Draw Channels (Proteins)
-            for(let x = 100; x < canvas.width; x += 200) {
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(x - 20, midY - 25, 40, 50);
-                ctx.clearRect(x - 10, midY - 30, 20, 60);
+            // Draw Channels
+            for(let x = 120; x < canvas.width; x += 240) {
+                ctx.fillStyle = '#1e293b';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#38bdf8';
+                ctx.roundRect(x - 25, midY - 35, 50, 70, 8);
+                ctx.fill();
+                ctx.clearRect(x - 12, midY - 40, 24, 80);
+                
                 ctx.strokeStyle = '#38bdf8';
-                ctx.strokeRect(x - 20, midY - 25, 40, 50);
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x - 25, midY - 35, 50, 70);
             }
         }
 
         function addMolecule(type) {
-            for(let i=0; i<5; i++) particles.push(new Particle(type));
+            initAudio();
+            for(let i=0; i<8; i++) particles.push(new Particle(type));
         }
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            // Labeling areas
-            ctx.fillStyle = "rgba(255,255,255,0.05)";
-            ctx.font = "bold 20px Inter";
-            ctx.fillText("HÜCRE DIŞI (Extracellular)", 20, 40);
-            ctx.fillText("HÜCRE İÇİ (Intracellular)", 20, canvas.height - 20);
+            ctx.fillStyle = "rgba(148, 163, 184, 0.1)";
+            ctx.font = "700 14px Inter";
+            ctx.fillText("HÜCRE DIŞI SIVI", 30, 40);
+            ctx.fillText("SİTOPLAZMA", 30, canvas.height - 30);
 
             drawMembrane();
             particles.forEach(p => {
@@ -327,33 +392,15 @@
             document.getElementById('section-summary').classList.add('hidden');
             document.getElementById(`section-${tab}`).classList.remove('hidden');
 
-            if(tab === 'test') {
-                resetQuiz();
-            }
+            if(tab === 'test') resetQuiz();
         }
 
-        // --- QUIZ LOGIC ---
+        // --- QUIZ DATA ---
         const quizData = [
-            {
-                q: "ATP harcanarak maddenin az yoğundan çok yoğuna taşınması hangisidir?",
-                a: ["Basit Difüzyon", "Aktif Taşıma", "Kolaylaştırılmış Difüzyon", "Osmoz"],
-                c: 1
-            },
-            {
-                q: "Zardan doğrudan geçemeyen moleküllerin kanal proteinleri yardımıyla taşınması nedir?",
-                a: ["Basit Difüzyon", "Aktif Taşıma", "Kolaylaştırılmış Difüzyon", "Ekzositoz"],
-                c: 2
-            },
-            {
-                q: "Suyun yarı geçirgen bir zardan difüzyonuna ne ad verilir?",
-                a: ["Osmoz", "Diyaliz", "Fagositoz", "Pinositoz"],
-                c: 0
-            },
-            {
-                q: "Hangisi pasif taşıma yöntemlerinden biri değildir?",
-                a: ["Basit Difüzyon", "Osmoz", "Kolaylaştırılmış Difüzyon", "Aktif Taşıma"],
-                c: 3
-            }
+            { q: "Maddelerin çok yoğundan az yoğuna doğru ATP harcamadan geçişine ne denir?", a: ["Aktif Taşıma", "Pasif Taşıma", "Endositoz", "Ekzositoz"], c: 1 },
+            { q: "Hücre zarındaki proteinlerin kanal oluşturarak madde taşımasına ne ad verilir?", a: ["Basit Difüzyon", "Osmoz", "Kolaylaştırılmış Difüzyon", "Aktif Taşıma"], c: 2 },
+            { q: "Aktif taşıma ile ilgili hangisi yanlıştır?", a: ["ATP harcanır", "Sadece canlı hücrelerde olur", "Yoğunluk farkı korunur", "Maddeler çoktan aza taşınır"], c: 3 },
+            { q: "Zardan doğrudan geçebilen yağda çözünen maddeler hangi yolu izler?", a: ["Osmoz", "Basit Difüzyon", "Aktif Taşıma", "Kolaylaştırılmış Difüzyon"], c: 1 }
         ];
 
         let currentQuestion = 0;
@@ -369,14 +416,14 @@
 
         function showQuestion() {
             const data = quizData[currentQuestion];
-            document.getElementById('question-text').textContent = `${currentQuestion + 1}. ${data.q}`;
+            document.getElementById('question-text').textContent = data.q;
             const options = document.getElementById('options-container');
             options.innerHTML = '';
             document.getElementById('quiz-feedback').textContent = '';
 
             data.a.forEach((opt, index) => {
                 const btn = document.createElement('button');
-                btn.className = "w-full text-left p-4 rounded-lg border border-slate-700 hover:bg-slate-700 transition-colors";
+                btn.className = "w-full text-left p-5 rounded-2xl border border-slate-700 hover:border-sky-500 hover:bg-sky-500/10 transition-all duration-300 font-medium text-slate-300 hover:text-white";
                 btn.textContent = opt;
                 btn.onclick = () => checkAnswer(index);
                 options.appendChild(btn);
@@ -389,35 +436,31 @@
             
             if(idx === correct) {
                 score++;
-                feedback.textContent = "DOĞRU! 👏";
-                feedback.className = "mt-6 text-center font-bold text-green-400";
+                feedback.textContent = "Mükemmel! Doğru cevap. 🧬";
+                feedback.className = "mt-8 text-center font-bold text-lg text-emerald-400";
                 sounds.correct();
             } else {
-                feedback.textContent = "YANLIŞ! Tekrar düşünmelisin.";
-                feedback.className = "mt-6 text-center font-bold text-red-400";
+                feedback.textContent = "Tekrar denemelisin, biyoloji sabır ister. 🔬";
+                feedback.className = "mt-8 text-center font-bold text-lg text-rose-400";
                 sounds.wrong();
             }
 
             setTimeout(() => {
                 currentQuestion++;
-                if(currentQuestion < quizData.length) {
-                    showQuestion();
-                } else {
-                    showResult();
-                }
-            }, 1500);
+                if(currentQuestion < quizData.length) showQuestion();
+                else showResult();
+            }, 1800);
         }
 
         function showResult() {
             document.getElementById('quiz-container').classList.add('hidden');
             document.getElementById('result-container').classList.remove('hidden');
-            document.getElementById('score-text').textContent = `${quizData.length} soruda ${score} doğru cevap!`;
+            document.getElementById('score-text').textContent = `Naci Hocam'ın öğrencisi ${quizData.length} soruda ${score} başarı elde etti.`;
         }
 
         // --- INITIALIZATION ---
         window.onload = () => {
             startTimer();
-            // Start with some molecules
             addMolecule('simple');
             addMolecule('facilitated');
             animate();
